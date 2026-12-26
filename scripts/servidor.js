@@ -5,7 +5,7 @@ const RAIZ = path.join(__dirname, '..'), PUERTO = Number(process.env.PORT) || 81
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.geojson': 'application/json', '.css': 'text/css', '.png': 'image/png' };
 http.createServer((req, res) => {
   const ruta = path.normalize(decodeURIComponent(req.url.split('?')[0]));
-  const archivo = path.join(RAIZ, ruta === path.sep ? 'index.html' : ruta);
+  const archivo = path.join(RAIZ, ruta.endsWith(path.sep) ? ruta + 'index.html' : ruta);
   if (!archivo.startsWith(RAIZ)) { res.writeHead(403).end(); return; }
   fs.readFile(archivo, (err, datos) => {
     if (err) { res.writeHead(404).end('No encontrado'); return; }
