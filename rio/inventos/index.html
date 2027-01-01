@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3a2a1c">
+<title>El pueblo que inventa</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  :root{--tinta:#3a2a1c;--crema:#fff8e6;--verde:#4fa64a;--sol:#ffc93c}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:#cfc4ae;color:var(--tinta);font:600 16px/1.3 'Baloo 2',system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+  #vista{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block}
+  button{font:inherit;color:inherit;border:0;cursor:pointer}
+  #arriba{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 10px) 12px 0;display:flex;flex-direction:column;gap:8px;z-index:2;max-width:560px;margin:0 auto}
+  #mentes{display:flex;gap:4px;background:rgba(58,42,28,.6);border-radius:16px;padding:4px}
+  #mentes button{flex:1;background:none;color:#fff;border-radius:12px;padding:5px 4px;min-height:36px}
+  #mentes button[aria-pressed=true]{background:var(--crema);color:var(--tinta)}
+  #barra{height:30px;background:rgba(58,42,28,.6);border-radius:15px;position:relative;overflow:hidden}
+  #lleno{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(#8fdc6a,#4fa64a);transition:width .6s}
+  #dia{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 14px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+  #datos{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
+  #datos span{background:var(--crema);border-radius:12px;padding:2px 7px;font-size:13.5px;box-shadow:0 2px 0 rgba(58,42,28,.25)}
+  #datos span.mal{background:#ffd2c4}
+  #abajo{position:fixed;left:0;right:0;bottom:0;padding:0 12px calc(env(safe-area-inset-bottom) + 12px);display:flex;flex-direction:column;gap:8px;z-index:2;max-width:560px;margin:0 auto}
+  #pienso{background:var(--crema);border-radius:18px;padding:10px 14px;box-shadow:0 3px 0 rgba(58,42,28,.3);min-height:84px;display:flex;gap:12px;align-items:center}
+  #cara{width:44px;height:44px;border-radius:50%;flex:none;border:3px solid #fff;display:flex;align-items:center;justify-content:center;color:#fff;font-size:21px;font-weight:800}
+  #pienso b{display:block;font-size:15px;font-weight:800} #frase{font-size:16px;line-height:1.25}
+  #mandos{display:flex;gap:8px}
+  #mandos button{background:var(--crema);border-radius:14px;min-height:44px;padding:6px 14px;box-shadow:0 3px 0 rgba(58,42,28,.3);flex:1}
+  .rot{position:fixed;left:0;top:0;z-index:1;pointer-events:none;white-space:nowrap;background:var(--crema);border-radius:12px;padding:0 7px;font-size:13px;line-height:1.5;box-shadow:0 2px 0 rgba(58,42,28,.25)}
+  .rot.no{background:#ffd2c4}
+  #suceso{position:fixed;left:50%;top:36%;transform:translateX(-50%);width:max-content;max-width:86vw;text-align:center;color:#fff;font-size:24px;font-weight:800;line-height:1.15;text-shadow:0 2px 0 var(--tinta),2px 0 0 var(--tinta),-2px 0 0 var(--tinta),0 -2px 0 var(--tinta);opacity:0;transition:opacity .3s;pointer-events:none;z-index:3}
+  #idea{position:fixed;left:0;right:0;bottom:0;padding:0 12px calc(env(safe-area-inset-bottom) + 12px);display:none;justify-content:center;z-index:4}
+  #idea .panel{max-width:536px;width:100%;box-shadow:0 0 0 4px var(--sol),0 6px 0 4px rgba(58,42,28,.35)} #idea .cab{display:flex;gap:12px;align-items:center;margin-bottom:8px} #ideaCara{width:44px;height:44px;border-radius:50%;flex:none;border:3px solid #fff;display:flex;align-items:center;justify-content:center;color:#fff;font-size:21px;font-weight:800}
+  #ideaQ{font-size:14px} #ideaT{font-size:20px;font-weight:800;line-height:1.1} #ideaJ{background:#eadfc3;border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.25}
+  .hoja{position:fixed;inset:0;background:rgba(58,42,28,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
+  .panel{width:min(480px,100%);max-height:88vh;overflow:auto;background:var(--crema);border-radius:22px;padding:18px;box-shadow:0 4px 0 rgba(58,42,28,.35)}
+  .panel h2{margin:0 0 8px;font-size:23px;line-height:1.15;font-weight:800} .panel p{margin:0 0 10px}
+  table{width:100%;border-collapse:collapse;margin:4px 0 12px;font-variant-numeric:tabular-nums} th,td{text-align:right;padding:6px 4px;border-bottom:2px solid #eadfc3} th:first-child,td:first-child{text-align:left} th{font-size:13px;line-height:1.1} tr.yo td{background:#e3f4d4}
+  #lista{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px} #lista li{background:#eadfc3;border-radius:12px;padding:6px 12px;line-height:1.2} #lista b{display:block;font-weight:800} #lista span{font-size:14px}
+  .boton{display:block;width:100%;background:var(--verde);color:#fff;border-radius:16px;padding:10px;font-size:18px;box-shadow:0 3px 0 #35762f;margin-top:6px}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="vista"></canvas>
+<div id="arriba">
+  <div id="mentes"><button data-m="claude">💡 Inventan</button><button data-m="reglas">📋 Reglas</button><button data-m="azar">🎲 Azar</button></div>
+  <div id="barra"><div id="lleno"></div><div id="dia"><span id="dTxt"></span><span id="vTxt"></span></div></div>
+  <div id="datos"></div>
+</div>
+<div id="suceso"></div>
+<div id="abajo">
+  <div id="pienso"><div id="cara"></div><div><b id="quien"></b><div id="frase"></div></div></div>
+  <div id="mandos"><button id="pausa">⏸ Pausa</button><button id="vel">1x</button><button id="info">¿Cómo funciona?</button></div>
+</div>
+<div id="idea"><div class="panel"><div class="cab"><div id="ideaCara"></div><div><div id="ideaQ"></div><div id="ideaT"></div></div></div><p id="ideaC"></p><div id="ideaJ"></div><button class="boton" id="ideaS">Seguir</button></div></div>
+<div class="hoja" id="fin"><div class="panel"><h2 id="finT"></h2><p id="finP"></p><table><thead><tr><th>Mente</th><th>Vida del barrio</th><th>Veces con hambre</th><th>Camas perdidas</th></tr></thead><tbody id="tabla"></tbody></table><ul id="lista"></ul><button class="boton" id="otra"></button><button class="boton" id="cerrarFin" style="background:#8a7560;box-shadow:0 3px 0 #66543f">Cerrar</button></div></div>
+<div class="hoja" id="como"><div class="panel"><h2>El pueblo que inventa</h2>
+  <p>Cuatro vecinos viven 16 días de la huerta, las frutas y el río. Hay heladas, plagas y crecientes que nadie les anuncia.</p>
+  <p><b>💡 Inventan:</b> una IA vive como los cuatro vecinos. Cuando algo sale mal puede proponer una solución propia, con lo que hay a mano. <b>Nadie le dio una lista de inventos.</b></p>
+  <p><b>El juez</b> es otra IA. Decide si la idea es posible, cuánto cuesta y qué tanto ayuda, con criterios escritos antes de empezar. Después hay que construirla, y puede fallar.</p>
+  <p><b>📋 Reglas</b> hace lo primero que pueda de una lista fija. <b>🎲 Azar</b> escoge cualquier cosa. Los tres enfrentan los mismos problemas, que salieron de un sorteo.</p>
+  <p>Una noche sin cenar cansa el doble; con dos solo se pueden hacer cosas suaves; con tres, el vecino queda en cama hasta que alguien le lleve comida.</p>
+  <p>Lo que ves es la grabación de lo que decidieron.</p>
+  <button class="boton" id="cerrarComo">Entendido</button></div></div>
+<script type="module" src="escena.js"></script>
+</body>
+</html>
