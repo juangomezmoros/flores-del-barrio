@@ -22,6 +22,12 @@
   #son{pointer-events:auto;border:0;font:inherit;cursor:pointer}
   #meta{align-self:center;max-width:100%;background:var(--crema);border-radius:18px;padding:7px 16px;font-size:17px;line-height:1.2;box-shadow:0 3px 0 rgba(58,42,28,.3);text-align:center}
   .rot{position:fixed;left:0;top:0;z-index:1;pointer-events:none;white-space:nowrap;background:var(--crema);border-radius:14px;padding:2px 10px;font-size:15px;line-height:1.45;box-shadow:0 2px 0 rgba(58,42,28,.3);will-change:transform;text-align:center}
+  .ico{width:30px;height:30px;vertical-align:-8px;margin:-4px 2px -4px -2px}
+  .rot span{margin:0 3px} .rot .ok{opacity:.45}
+  #meta .ico{width:36px;height:36px;vertical-align:-11px;margin:-6px 4px -6px -6px}
+  .prog{display:block;width:120px;height:14px;border-radius:7px;background:rgba(58,42,28,.2);overflow:hidden;margin:4px 0!important} .prog i{display:block;height:100%;background:var(--verde);border-radius:7px}
+  #nuevo{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translate(-50%,160%);display:flex;align-items:center;gap:10px;background:var(--crema);border-radius:20px;padding:8px 20px 8px 10px;font-size:16px;line-height:1.2;box-shadow:0 4px 0 rgba(58,42,28,.3);opacity:0;transition:transform .3s,opacity .3s;pointer-events:none;z-index:3;white-space:nowrap}
+  #nuevo.ver{transform:translate(-50%,0);opacity:1} #nuevo b{display:block;font-size:20px;font-weight:800} #nuevo .ico{width:64px;height:64px;margin:0}
   #aviso{position:fixed;left:50%;top:32%;transform:translateX(-50%);width:max-content;max-width:88vw;font-size:24px;font-weight:800;line-height:1.15;color:#fff;text-align:center;
     text-shadow:0 2px 0 var(--tinta),2px 0 0 var(--tinta),-2px 0 0 var(--tinta),0 -2px 0 var(--tinta);opacity:0;transition:opacity .25s;pointer-events:none;z-index:4}
   #guia{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 60px);text-align:center;font-size:20px;font-weight:800;color:#fff;text-shadow:0 2px 3px rgba(0,0,0,.55);pointer-events:none;z-index:2}
@@ -51,6 +57,7 @@
   <div id="meta"></div>
 </div>
 <div id="aviso"></div>
+<div id="nuevo"></div>
 <div id="guia">Arrastra el dedo para caminar</div>
 <div id="pisar"><div class="diana">🦶</div><div class="aro"></div></div>
 <div id="joy"><i></i></div>
