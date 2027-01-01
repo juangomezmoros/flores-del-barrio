@@ -8,7 +8,7 @@ const CAPAS=2, PISADAS=6;                      // capas por paca; puntos para co
 const TIERRA_POR_PACA=10, MADURA=9;            // tierra que da una paca y segundos que tarda en estar lista
 const CANASTA=[12,20,30], VEL=[7,9];           // capacidad de la canasta; velocidad descalzo y con botas
 const BASURA=24, PREMIOS=[8,16,24];            // basura del río y a cuántas la recicladora te da una herramienta
-const TIERRA={plantero:4,orilla:4,huerta:6}, COMIDA_OLLA=8;
+const TIERRA={plantero:4,orilla:4,huerta:6}, COMIDA_OLLA=12;   // la huerta tiene 4 camas y cada una pide su tierra
 const NOMBRE={hoja:['Hoja seca','Va a la paca'],pasto:['Pasto cortado','Va a la paca'],organico:['Sobras de cocina','Van a la paca'],
   basura:['Basura','Llévasela a doña Nubia'],tierra:['Tierra buena','Para sembrar'],comida:['Cosecha','Para la olla comunitaria']};
 const ICO={};   // se llena con una foto de cada modelo: lo que ves en el rótulo es lo mismo que ves en el piso
@@ -153,8 +153,10 @@ $('son').onclick=()=>{ mudo=!mudo; $('son').textContent=mudo?'🔇':'🔊'; };
 const FLOR={abeja:'#ffc93c',mariposa:'#a184f0',colibri:'#f0508a'};
 const planteros=CASAS.map(c=>{ const x=10.9, z=c.z+1.2, g=G(x,0,z); M(caja(1.3,.5,2.6),'#b5764a',0,.25,0,g); M(caja(1.05,.1,2.35),'#8d7a63',0,.5,0,g); return {tipo:'plantero',x,z,n:TIERRA.plantero,have:0,flor:null,g,casa:c}; });
 const orillas=[-14,-2.5,16.5].map(z=>{ const x=orillaX(z)+1.3, g=G(x,0,z); for(let i=0;i<5;i++) M(bola(rnd(.22,.4),0),'#a79c8a',rnd(-.6,.6),.1,(i-2)*.75,g); return {tipo:'orilla',x,z,n:TIERRA.orilla,have:0,listo:false,g}; });
-const huerta={tipo:'huerta',x:-3,z:10.6,n:TIERRA.huerta,have:0,listo:false,crece:0,matas:[]};
-{ const g=huerta.g=G(huerta.x,0,huerta.z); [-1,1].forEach(z=>{ M(caja(4.2,.4,1.3),'#a06c3e',0,.2,z,g); M(caja(3.9,.1,1),'#7d6a55',0,.4,z,g); }); for(let i=0;i<8;i++){ const h=M(cono(.26,.7,5),'#57b24a',-1.5+(i%4),.75,i<4?-1:1,g); h.scale.setScalar(.001); huerta.matas.push(h); } }
+const camas=[[-4.5,9.6],[-1.7,9.6],[-4.5,12.3],[-1.7,12.3]].map(([x,z])=>{ const c={tipo:'huerta',x,z,n:TIERRA.huerta,have:0,listo:false,crece:0,matas:[],frutos:[]}, g=c.g=G(x,0,z); M(caja(2.4,.4,1.9),'#a06c3e',0,.2,0,g); M(caja(2.1,.1,1.6),'#a39176',0,.37,0,g);
+  c.tierra=M(caja(2.1,.3,1.6),'#5f3b1f',0,.3,0,g,true); c.tierra.scale.y=.01; c.tierra.visible=false; for(let i=0;i<4;i++){ const h=M(cono(.26,.7,5),'#57b24a',-.55+(i%2)*1.1,.8,i<2?-.42:.42,g); h.scale.setScalar(.001); c.matas.push(h); } return c; });
+const huerta={x:-3.1,z:11,get listo(){ return camas.some(c=>c.listo); }};
+
 const olla={tipo:'olla',x:4,z:12.4,n:COMIDA_OLLA,have:0,listo:false};
 { const g=olla.g=G(olla.x,0,olla.z); for(let i=0;i<6;i++){ const a=i*1.05; M(bola(.25,0),'#8f877b',Math.cos(a)*.85,.12,Math.sin(a)*.85,g); } olla.o=M(cil(.8,.62,.8,12),'#4b4f58',0,.7,0,g); olla.sopa=M(cil(.7,.7,.06,12),'#e8803a',0,1.08,0,g); olla.sopa.visible=false;
   [[-2.4,0,0],[2.4,0,0],[0,2.4,1.57]].forEach(([x,z,r])=>{ const b=M(caja(.6,.4,2),'#a87442',x,.25,z,g); b.rotation.y=r; }); choques.push({x:olla.x,z:olla.z,r:1}); }
@@ -166,7 +168,8 @@ const HUECOS=[[4.4,-1.8],[4.4,.7],[-2.4,2.2],[4.4,-4.2]], pacas=[];
 const caj={x:.6,z:-.4,capa:0,have:{hoja:0,pasto:0,organico:0},sobra:{hoja:0,pasto:0,organico:0},fase:'llenar',pis:0,hechas:0,alt:[0,0],vis:[0,0]};
 { const g=caj.g=G(caj.x,0,caj.z); caj.tablas=G(0,0,0,g); [[0,1.12,2.3,.14],[0,-1.12,2.3,.14],[1.12,0,.14,2.1],[-1.12,0,.14,2.1]].forEach(([x,z,w,d])=>[.25,.72].forEach(y=>M(caja(w,.38,d),'#c08a4e',x,y,z,caj.tablas)));
   caj.mallas=[0,1].map(i=>{ const m=M(caja(2.08,1,2.08),['#a0713c','#8f8a3e'][i],0,0,0,g,true); m.visible=false; return m; }); choques.push({x:caj.x,z:caj.z,r:1.45,caj:true}); }
-const llenas=()=>pacas.filter(p=>!p.fin).length>=HUECOS.length;
+const llenas=()=>{ if(pacas.filter(p=>!p.fin).length>=HUECOS.length) return true; const pide=SITIOS.reduce((a,s)=>a+(s!==olla&&!s.listo&&!s.flor?s.n-s.have:0),0);
+  return hay('tierra').length+pacas.reduce((a,p)=>a+(p.fin?0:p.sal),0)+cuenta('tierra')>=Math.max(6,pide); };
 const falta=t=>caj.fase==='llenar'&&CAPA[t]&&!llenas()?CAPA[t]-caj.have[t]:0;
 function meter(t){ caj.have[t]++; const s=caj.have.hoja+caj.have.pasto+caj.have.organico; caj.alt[caj.capa]=.75*s/9; tono(300+s*35,.07,'triangle',.08);
   if(s>=9){ caj.fase='pisar'; caj.pis=0; if(!vecinos.length) aviso('¡Súbete a pisarla!'); } }
@@ -228,18 +231,18 @@ function jalonazo(){ if(!jalon||!jalon.listos) return; jalon.p=Math.min(1,jalon.
 let tiempo=0, fiesta=0, finVisto=false, pausa=false, perfectas=0;
 const canNivel=()=>recicladora.ent>=PREMIOS[2]?2:recicladora.ent>=PREMIOS[0]?1:0, capacidad=()=>CANASTA[canNivel()], velocidad=()=>VEL[recicladora.ent>=PREMIOS[1]?1:0];
 const limpieza=()=>.4*recicladora.ent/BASURA+.3*orillas.filter(o=>o.listo).length/orillas.length+.3*grandes.filter(o=>o.listo).length/grandes.length;
-const vida=()=>planteros.filter(p=>p.flor).length*10+orillas.filter(o=>o.listo).length*8+Math.round(8*recicladora.ent/BASURA)+grandes.filter(o=>o.listo).length*4+(huerta.listo?10:0)+(olla.listo?10:0);
+const vida=()=>planteros.filter(p=>p.flor).length*10+orillas.filter(o=>o.listo).length*8+Math.round(8*recicladora.ent/BASURA)+grandes.filter(o=>o.listo).length*4+Math.round(camas.filter(c=>c.listo).length*2.5)+(olla.listo?10:0);
 
 function sembrarFlor(p,f,ya){ p.flor=f; p.have=p.n; p.fl=G(0,.5,0,p.g); for(let i=0;i<9;i++){ const k=G((i%3-1)*.33,0,(Math.floor(i/3)-1)*.75+rnd(-.12,.12),p.fl), h=rnd(.6,1); M(cil(.04,.04,h,4),'#4fa64a',0,h/2,0,k,true); M(bola(.24,0),FLOR[f],0,h,0,k,true); M(bola(.1,0),'#7a4a20',0,h+.17,0,k,true); }
   p.fl.scale.setScalar(ya?1:.01); foco(p.x+1.5,p.z,f==='colibri'?10:7,ya); bicho(f,p.x,p.z,ya); llegaVecino(p.casa,ya); if(!ya){ arpegio(); chispas(p.x,1.5,p.z,26,[FLOR[f],'#fff','#7ed957'],4); aviso(vecinos.length===1?'¡Llegó un vecino! Ahora él pisa la paca':'¡Llegó otro vecino a ayudar!',2.6); guardar(); } }
 function sembrarOrilla(o,ya){ o.listo=true; o.have=o.n; o.fl=G(0,0,0,o.g); for(let i=0;i<14;i++){ const h=rnd(.9,1.7), x=rnd(-.8,.7), z=rnd(-1.8,1.8); M(cil(.04,.06,h,4),'#4fa64a',x,h/2,z,o.fl,true).rotation.z=rnd(-.15,.15); if(i%2) M(cil(.09,.09,.35,6),'#8a5230',x,h,z,o.fl,true); } o.fl.scale.setScalar(ya?1:.01); foco(o.x,o.z,6.5,ya);
   if(!ya){ arpegio(); chispas(o.x,1,o.z,22,['#46b5e0','#7ed957','#fff'],4); aviso('Los juncos filtran el río'); guardar(); } }
-function sembrarHuerta(ya){ huerta.listo=true; huerta.have=huerta.n; foco(huerta.x,huerta.z,6,ya); if(!ya){ arpegio(); chispas(huerta.x,1,huerta.z,22,['#7ed957','#ff8a2e'],4); aviso(cuantos('abeja')?'¡Las abejas ya la están visitando!':'Sin abejas da poquito. ¡Faltan girasoles!'); guardar(); } }
+function sembrarHuerta(c,ya){ const primera=!huerta.listo; c.listo=true; c.have=c.n; foco(c.x,c.z,3.6,ya); if(!ya){ arpegio(); chispas(c.x,1,c.z,18,['#7ed957','#ff8a2e'],4); if(primera) aviso(cuantos('abeja')?'¡Las abejas ya la están visitando!':'Sin abejas da la mitad. ¡Siembra girasoles!'); guardar(); } }
 function hacerFiesta(ya){ olla.listo=true; olla.have=olla.n; olla.sopa.visible=true; foco(1,2,vida()>=100?60:11,ya); if(!ya){ fiesta=16; arpegio(); aviso('¡Olla comunitaria!'); guardar(); } }
 function entregarBasura(){ recicladora.ent++; tono(500+recicladora.ent*18,.08,'square',.04); const k=PREMIOS.indexOf(recicladora.ent); if(k>=0){ arpegio(); chispas(yo.x,2,yo.z,22,['#ffc93c','#fff'],4); aviso(['¡Canasta grande!','¡Botas rápidas!','¡Canasta gigante y río sin basura!'][k]); guardar(); } }
 
 const recibe=(s,t)=>s.tipo==='olla'?t==='comida'&&!s.listo&&s.have<s.n:t==='tierra'&&!s.listo&&!s.flor&&s.have<s.n;
-const SITIOS=[...planteros,...orillas,huerta,olla];
+const SITIOS=[...planteros,...orillas,...camas,olla];
 function sacar(t){ const i=yo.carga.lastIndexOf(t); if(i<0) return false; yo.carga.splice(i,1); return true; }
 const sirve=t=>t==='tierra'?SITIOS.some(s=>recibe(s,t)):t==='comida'?!olla.listo:true;
 function acciones(){ // cada 0,08 s: lo que pasa solo por estar cerca
@@ -252,8 +255,8 @@ function acciones(){ // cada 0,08 s: lo que pasa solo por estar cerca
   // el sobrante se deja junto al cajón para no andar con la canasta llena
   if(Math.hypot(caj.x-yo.x,caj.z-yo.z)<2.9) for(const t of ['hoja','pasto','organico','tierra','comida']) if((CAPA[t]?falta(t)<=0:!sirve(t))&&sacar(t)){ if(CAPA[t]) caj.sobra[t]++; volar(t,yo.x,1.8,yo.z,()=>({x:caj.x-1.7,y:.2,z:caj.z+.9})); return; }
   if(Math.hypot(recicladora.x-yo.x,recicladora.z-yo.z)<2.6&&sacar('basura')){ volar('basura',yo.x,1.8,yo.z,()=>({x:-6.6,y:1.4,z:.6})); entregarBasura(); return; }
-  for(const s of SITIOS) if(Math.hypot(s.x-yo.x,s.z-yo.z)<(s.tipo==='huerta'?3.1:2.3)) for(const t of ['tierra','comida']) if(recibe(s,t)&&sacar(t)){ s.have++; volar(t,yo.x,1.8,yo.z,()=>({x:s.x,y:.7,z:s.z})); tono(350+s.have*50,.08,'triangle',.09);
-    if(s.have>=s.n){ if(s.tipo==='plantero') elegirFlor(s); else if(s.tipo==='orilla') sembrarOrilla(s); else if(s.tipo==='huerta') sembrarHuerta(); else hacerFiesta(); } return; } }
+  for(const s of SITIOS) if(Math.hypot(s.x-yo.x,s.z-yo.z)<(s.tipo==='huerta'?2.1:2.3)) for(const t of ['tierra','comida']) if(recibe(s,t)&&sacar(t)){ s.have++; volar(t,yo.x,1.8,yo.z,()=>({x:s.x,y:.7,z:s.z})); tono(350+s.have*50,.08,'triangle',.09);
+    if(s.have>=s.n){ if(s.tipo==='plantero') elegirFlor(s); else if(s.tipo==='orilla') sembrarOrilla(s); else if(s.tipo==='huerta') sembrarHuerta(s); else hacerFiesta(); } return; } }
 function elegirFlor(p){ pausa=true; soltarJoy(); $('elegir').style.display='flex'; $('elegir').querySelectorAll('button').forEach(b=>b.onclick=()=>{ $('elegir').style.display='none'; pausa=false; sembrarFlor(p,b.dataset.f); }); }
 
 // Pisar la paca: tocar para saltar; si tocas cuando el aro se cierra, vale doble
@@ -280,9 +283,9 @@ function meta(){
   if(libre&&hay('tierra').length&&conTierra.length) return ['Recoge la tierra de la paca',cercano(hay('tierra')),'tierra'];
   if(libre&&hay('comida').length&&!olla.listo) return ['Cosecha la huerta',cercano(hay('comida')),'comida'];
   if(libre&&vecinos.length&&recicladora.ent<BASURA&&hay('basura').length) return ['Saca la basura del río',cercano(hay('basura')),'basura'];
-  if(conTierra.length&&!pacas.some(p=>p.t<MADURA)){ for(const t in CAPA) if(falta(t)>cuenta(t)&&libre){ const c=cercano(hay(t)); return [{hoja:'Barre hojas bajo los árboles',pasto:'Recoge el pasto que cortan en el parque',organico:'Recoge las sobras frente a las casas'}[t],c||{hoja:{x:.5,z:-16},pasto:jardinero,organico:CASAS[1].puerta}[t],t]; } return ['Llena el cajón de la paca',caj]; }
+  if(conTierra.length&&!pacas.some(p=>p.t<MADURA)){ for(const t in CAPA) if(falta(t)>cuenta(t)&&libre){ const c=cercano(hay(t)); return [{hoja:'Barre hojas bajo los árboles',pasto:'Recoge el pasto que cortan en el parque',organico:'Recoge las sobras frente a las casas'}[t],c||{hoja:{x:.5,z:-16},pasto:jardinero,organico:CASAS[1].puerta}[t],t]; } return Object.keys(CAPA).some(t=>falta(t)>0)||!libre?['Llena el cajón de la paca',caj]:['Los vecinos están haciendo más tierra',cercano(hay('basura'))]; }
   if(pacas.some(p=>p.t<MADURA)) return ['La paca se está volviendo tierra…',cercano(hay('basura'))];
-  if(!olla.listo) return ['Espera a que crezca la huerta',huerta];
+  if(!olla.listo) return ['Espera a que crezca la huerta',cercano(camas)];
   const g2=grandes.find(o=>!o.listo); return g2?['Junta '+g2.nec+' vecinos para sacar '+g2.que,cercano(planteros.filter(p=>!p.flor))]:['Termina de limpiar el río',null]; }
 
 // ======================= RÓTULOS Y AVISOS =======================
@@ -291,7 +294,8 @@ const cerca=(s,r)=>Math.hypot(s.x-yo.x,s.z-yo.z)<r;
 rotulo(caj.x,2.6,caj.z,()=>yo.pisando?null:caj.fase==='pisar'?(vecinos.length?'🦶 Los vecinos la pisan':'🦶 ¡Písala!'):Object.keys(CAPA).map(t=>falta(t)?`<span class="${caj.have[t]+cuenta(t)>=CAPA[t]?'ok':''}">${ICO[t]}${falta(t)}</span>`:'').filter(Boolean).join(''));
 planteros.forEach(p=>rotulo(p.x,1.9,p.z,()=>!p.flor&&(cuenta('tierra')||cerca(p,5))?ICO.tierra+' '+(p.n-p.have):null));
 orillas.forEach(p=>rotulo(p.x,1.6,p.z,()=>!p.listo&&(cuenta('tierra')||cerca(p,5))?ICO.tierra+' '+(p.n-p.have):null));
-rotulo(huerta.x,2,huerta.z,()=>!huerta.listo?(cuenta('tierra')||cerca(huerta,6)?ICO.tierra+' '+(huerta.n-huerta.have):null):cerca(huerta,5)&&!cuantos('abeja')?'🐝 ¡Sin abejas da poquito!':null);
+camas.forEach(c=>rotulo(c.x,1.9,c.z,()=>!c.listo&&(cuenta('tierra')||cerca(c,5))?ICO.tierra+' '+(c.n-c.have):null));
+rotulo(huerta.x,2.4,huerta.z,()=>huerta.listo&&cerca(huerta,5)&&!cuantos('abeja')&&!olla.listo?'🐝 Sin abejas da la mitad':null);
 rotulo(olla.x,2.2,olla.z,()=>!olla.listo&&(huerta.listo||cerca(olla,5))?ICO.comida+' '+(olla.n-olla.have):null);
 rotulo(recicladora.x,2.7,recicladora.z,()=>{ const p=PREMIOS.find(k=>k>recicladora.ent); return p&&(cuenta('basura')||cerca(recicladora,6))?ICO.basura+' '+(p-recicladora.ent)+' → '+['🧺','🥾','🧺'][PREMIOS.indexOf(p)]:null; });
 grandes.forEach(o=>rotulo(o.bx-.4,2.3,o.z,()=>o.listo?null:jalon===o?`<span class="prog"><i style="width:${Math.round(o.p*100)}%"></i></span>`:cerca({x:o.bx,z:o.z},7)?(vecinos.length>=o.nec?'💪 ¡Entre todos!':'👥 '+vecinos.length+'/'+o.nec+' vecinos'):null));
@@ -306,12 +310,12 @@ const brujula=G(); { const m=M(cono(.28,.8,4),'#ffc93c',0,.12,1.5,brujula,true);
 
 // ======================= GUARDADO =======================
 const KEY='floresDelBarrio.rio.v2';
-function guardar(){ try{ localStorage.setItem(KEY,JSON.stringify({pl:planteros.map(p=>[p.flor,p.have]),or:orillas.map(o=>[o.listo,o.have]),hu:[huerta.listo,huerta.have],ol:[olla.listo,olla.have],ent:recicladora.ent,gr:grandes.map(o=>o.listo),carga:yo.carga,
+function guardar(){ try{ localStorage.setItem(KEY,JSON.stringify({pl:planteros.map(p=>[p.flor,p.have]),or:orillas.map(o=>[o.listo,o.have]),hu:camas.map(c=>[c.listo,c.have]),ol:[olla.listo,olla.have],ent:recicladora.ent,gr:grandes.map(o=>o.listo),carga:yo.carga,
   ti:hay('tierra').length+pacas.filter(p=>!p.fin).reduce((a,p)=>a+p.sal,0),caj:[caj.capa,caj.have,caj.fase,caj.sobra],hechas:caj.hechas,visto,fin:finVisto,perf:perfectas})); }catch(e){} }
 function cargar(){ let s; try{ s=JSON.parse(localStorage.getItem(KEY)); }catch(e){} if(!s||!s.pl) return;
   recicladora.ent=s.ent; yo.carga=s.carga; caj.hechas=s.hechas; finVisto=s.fin; perfectas=s.perf||0; Object.assign(visto,s.visto||{}); [caj.capa,caj.have,caj.fase,caj.sobra]=s.caj; const n=caj.have.hoja+caj.have.pasto+caj.have.organico; for(let i=0;i<caj.capa;i++) caj.alt[i]=.42; caj.alt[caj.capa]=.75*n/9;
   s.pl.forEach(([f,h],i)=>{ if(f) sembrarFlor(planteros[i],f,true); else planteros[i].have=Math.min(h,planteros[i].n-1); }); s.or.forEach(([l,h],i)=>{ if(l) sembrarOrilla(orillas[i],true); else orillas[i].have=h; });
-  (s.gr||[]).forEach((l,i)=>l&&sacarGrande(grandes[i],true)); huerta.have=s.hu[1]; if(s.hu[0]) sembrarHuerta(true); olla.have=s.ol[1]; if(s.ol[0]) hacerFiesta(true); let ti=s.ti; while(ti>0){ const p=terminarPaca(true); p.sal=Math.min(TIERRA_POR_PACA,ti); ti-=p.sal; if(pacas.length>3) break; } }
+  (s.gr||[]).forEach((l,i)=>l&&sacarGrande(grandes[i],true)); const hu=Array.isArray(s.hu[0])?s.hu:s.hu[0]?[[true],[true]]:[]; hu.forEach(([l,h],i)=>{ if(l) sembrarHuerta(camas[i],true); else camas[i].have=h; }); olla.have=s.ol[1]; if(s.ol[0]) hacerFiesta(true); let ti=s.ti; while(ti>0){ const p=terminarPaca(true); p.sal=Math.min(TIERRA_POR_PACA,ti); ti-=p.sal; if(pacas.length>3) break; } }
 foco(caj.x+1,caj.z+3,4.2,true); cargar();
 { // hojas, pasto, sobras y basura iniciales
   ARBOLES.forEach(([x,z])=>{ for(let i=0;i<8;i++) hojaEn(x,z); }); for(let i=0;i<10;i++) soltar('pasto',rnd(-5,5),rnd(-14.5,-7.5),.02); CASAS.forEach(c=>{ for(let i=0;i<3;i++) sobra(c); });
@@ -346,8 +350,9 @@ function update(dt){ tiempo+=dt; if(pausa) return;
     if(p.t>=MADURA&&!p.sal&&p.cosas.every(c=>!c.on)) p.fin=true; }
   pacas.forEach(p=>{ if(p.fin){ p.b.parent.children.forEach(m=>{ if(m!==p.fl) m.scale.y+=(.25-m.scale.y)*dt*3; }); p.fl.position.y+=(.28-p.fl.position.y)*dt*3; } });
   // huerta: con abejas da el doble
-  if(huerta.listo){ if(!hay('comida').length) huerta.crece+=dt/10; const f=Math.min(1,huerta.crece); huerta.matas.forEach(h=>h.scale.setScalar(Math.max(.001,f)));
-    if(huerta.crece>=1&&!hay('comida').length&&(!olla.listo)){ huerta.crece=0; const n=cuantos('abeja')?8:4; for(let i=0;i<n;i++) soltar('comida',huerta.x-1.5+(i%4),huerta.z+(i<4?-1:1),.55); tono(700,.15,'triangle',.08); } }
+  for(const c of camas){ c.tierra.visible=c.have>0; c.tierra.scale.y+=(Math.max(.01,c.have/c.n)-c.tierra.scale.y)*Math.min(1,dt*8); c.tierra.position.y=.3+.15*c.tierra.scale.y;
+    if(!c.listo) continue; const quedan=c.frutos.some(f=>f.on); if(!quedan) c.crece+=dt/10; c.matas.forEach(h=>h.scale.setScalar(Math.max(.001,Math.min(1,c.crece))));
+    if(c.crece>=1&&!quedan&&!olla.listo){ c.crece=0; c.frutos=c.matas.slice(0,cuantos('abeja')?4:2).map(h=>soltar('comida',c.x+h.position.x,c.z+h.position.z,.6)).filter(Boolean); tono(700,.15,'triangle',.06); } }
   jalar(dt); vecinos.forEach(v=>vivirVecino(v,dt)); if(jalon&&yo.v<.1){ mirar(yo.c.g,-1,0,dt); if(jalon.listos) tirar(yo.c,3); } if(fiesta>0){ fiesta-=dt; if(Math.random()<dt*6) chispas(olla.x+rnd(-3,3),3.5,olla.z+rnd(-3,3),5,['#ffc93c','#f0508a','#46b5e0','#7ed957'],2.5); }
   [...planteros,...orillas].forEach(s=>{ if(s.fl&&s.fl.scale.x<1) s.fl.scale.setScalar(Math.min(1,s.fl.scale.x+dt*1.6)); });
   if(vida()>=100&&!finVisto&&fiesta<11){ finVisto=true; foco(0,0,70); arpegio(); guardar(); for(let i=0;i<6;i++) chispas(yo.x+rnd(-4,4),4,yo.z+rnd(-4,4),20,['#ffc93c','#f0508a','#46b5e0','#7ed957','#fff'],4);
@@ -401,4 +406,4 @@ addEventListener('blur',()=>{ soltarJoy(); for(const k in teclas) teclas[k]=fals
 let antes=0; function ciclo(t){ const dt=Math.min(.05,(t-antes)/1000||0); antes=t; update(dt); pintar(dt); render.render(scene,cam); requestAnimationFrame(ciclo); }
 requestAnimationFrame(ciclo);
 // para probar desde la consola
-window.J={jalonazo,grandes,get jalon(){return jalon},cam,T,yo,caj,cosas,planteros,orillas,huerta,olla,recicladora,vecinos,pacas,meta,vida,update,pintar,saltar,fasePis,hay,capacidad,velocidad,KEY,choques,orillaX,render:()=>render.render(scene,cam),info:()=>render.info.render,get pausa(){return pausa},get tiempo(){return tiempo}};
+window.J={camas,jalonazo,grandes,get jalon(){return jalon},cam,T,yo,caj,cosas,planteros,orillas,huerta,olla,recicladora,vecinos,pacas,meta,vida,update,pintar,saltar,fasePis,hay,capacidad,velocidad,KEY,choques,orillaX,render:()=>render.render(scene,cam),info:()=>render.info.render,get pausa(){return pausa},get tiempo(){return tiempo}};
